@@ -1,0 +1,36 @@
+--- tesla.hpp
++++ tesla.hpp
+@@ -733,6 +733,20 @@
+                 std::fill_n(static_cast<Color*>(this->getCurrentFramebuffer()), this->getFramebufferSize() / sizeof(Color), color);
+             }
+ 
++            u8 galleryBufferSlot() {
++                return this->getCurrentFramebufferSlot();
++            }
++
++            GalleryPixels galleryPixels() {
++                return GalleryPixels(static_cast<u16*>(this->getCurrentFramebuffer()), GalleryFrame::PixelCount);
++            }
++
++            void copyGalleryBuffer(u8 sourceSlot) {
++                const auto* source = static_cast<const u8*>(this->m_framebuffer.buf)
++                                   + sourceSlot * this->getFramebufferSize();
++                std::memcpy(this->getCurrentFramebuffer(), source, this->getFramebufferSize());
++            }
++
+             /**
+              * @brief Clears the layer (With transparency)
+              *
+@@ -1030,9 +1044,9 @@
+ 
+                 cfg::LayerPosX = 0;
+                 cfg::LayerPosY = 0;
+-                cfg::FramebufferWidth  = 448;
+-                cfg::FramebufferHeight = 720;
+-                cfg::LayerWidth  = cfg::ScreenHeight * (float(cfg::FramebufferWidth) / float(cfg::FramebufferHeight));
++                cfg::FramebufferWidth  = GalleryFrame::Width;
++                cfg::FramebufferHeight = GalleryFrame::Height;
++                cfg::LayerWidth  = cfg::ScreenWidth;
+                 cfg::LayerHeight = cfg::ScreenHeight;
+ 
+                 if (this->m_initialized)
